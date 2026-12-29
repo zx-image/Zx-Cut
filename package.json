@@ -1,6 +1,6 @@
 {
   "name": "zx-cut",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,7 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
-    "@huggingface/transformers": "^3.4.0",
+    "@imgly/background-removal": "^1.5.5",
     "jszip": "^3.10.1",
     "lucide-react": "^0.460.0",
     "next": "^15.1.0",
