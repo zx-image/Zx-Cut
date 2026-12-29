@@ -86,29 +86,29 @@ export const MODEL_OPTIONS: Array<{
   id: ModelPreset;
   label: string;
   sizeLabel: string;
-  dtype: "q8" | "fp16" | "fp32";
+  modelName: "isnet_quint8" | "isnet_fp16" | "isnet";
   desc: string;
 }> = [
   {
     id: "fast",
     label: "Cepat",
-    sizeLabel: "~44 MB",
-    dtype: "q8",
+    sizeLabel: "~40 MB",
+    modelName: "isnet_quint8",
     desc: "Paling ringan & hemat kuota. Cocok buat HP spek biasa atau foto dengan latar polos.",
   },
   {
     id: "balanced",
     label: "Seimbang",
-    sizeLabel: "~88 MB",
-    dtype: "fp16",
+    sizeLabel: "~80 MB",
+    modelName: "isnet_fp16",
     desc: "Paling pas buat kebanyakan foto & pas foto kerja/sekolah. Tepi baju dan rambut lebih rapi.",
   },
   {
     id: "detail",
     label: "Detail",
-    sizeLabel: "~176 MB",
-    dtype: "fp32",
-    desc: "Akurasi tertinggi buat rambut halus & objek gelap. Proses lebih lama & butuh RAM lebih besar.",
+    sizeLabel: "~180 MB",
+    modelName: "isnet",
+    desc: "Paling rapi buat rambut halus, hijab, atau objek rumit. Proses lebih lama & butuh RAM lebih besar.",
   },
 ];
 
