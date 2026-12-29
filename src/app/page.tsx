@@ -31,14 +31,20 @@ export default function HomePage() {
   const [brushSize, setBrushSize] = useState(28);
   const [brushHardness, setBrushHardness] = useState(80);
   const [isExporting, setIsExporting] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
 
-  // Per-item editable cutout canvases & undo history
   const cutoutMapRef = useRef<Record<string, HTMLCanvasElement>>({});
   const originalCutoutRef = useRef<Record<string, HTMLCanvasElement>>({});
   const historyRef = useRef<Record<string, HTMLCanvasElement[]>>({});
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [revision, setRevision] = useState(0);
 
-  // Theme initialization
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 2400);
+  }, []);
+
   useEffect(() => {
     const saved = window.localStorage.getItem("zx-cut-theme");
     const dark = saved ? saved === "dark" : true;
@@ -51,9 +57,10 @@ export default function HomePage() {
       const next = !prev;
       document.documentElement.classList.toggle("dark", next);
       window.localStorage.setItem("zx-cut-theme", next ? "dark" : "light");
+      showToast(next ? "Mode gelap aktif" : "Mode terang aktif");
       return next;
     });
-  }, []);
+  }, [showToast]);
 
   const handleUndo = useCallback(() => {
     if (!activeId) return;
@@ -63,10 +70,10 @@ export default function HomePage() {
     if (previous) {
       cutoutMapRef.current[activeId] = previous;
       setRevision((r) => r + 1);
+      showToast("Sapuan kuas dibatalkan");
     }
-  }, [activeId]);
+  }, [activeId, showToast]);
 
-  // Global keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -85,7 +92,10 @@ export default function HomePage() {
         setToolMode("restore");
         setActiveTab("potong");
       } else if (key === "c" && activeId) {
-        setSettings((prev) => ({ ...prev, showPasFotoGuide: !prev.showPasFotoGuide }));
+        setSettings((prev) => ({
+          ...prev,
+          showPasFotoGuide: !prev.showPasFotoGuide,
+        }));
       } else if ((e.ctrlKey || e.metaKey) && key === "z" && activeId) {
         e.preventDefault();
         handleUndo();
@@ -138,7 +148,6 @@ export default function HomePage() {
     setBatch(newItems);
     setActiveId(newItems[0].id);
 
-    // Process sequentially so mobile RAM stays safe
     for (const item of newItems) {
       setBatch((prev) =>
         prev.map((it) =>
@@ -241,6 +250,7 @@ export default function HomePage() {
     cutoutMapRef.current[activeId] = clone;
     historyRef.current[activeId] = [];
     setRevision((r) => r + 1);
+    showToast("Sapuan kuas direset");
   };
 
   const handleDownloadCurrent = async () => {
@@ -268,6 +278,7 @@ export default function HomePage() {
       a.download = `${base}-zxcut.${ext}`;
       a.click();
       URL.revokeObjectURL(url);
+      showToast("Foto disimpan (EXIF bersih)");
     } finally {
       setIsExporting(false);
     }
@@ -304,6 +315,7 @@ export default function HomePage() {
       a.download = "zxcut-batch.zip";
       a.click();
       URL.revokeObjectURL(url);
+      showToast(`${doneItems.length} foto disimpan (.zip)`);
     } finally {
       setIsExporting(false);
     }
@@ -328,7 +340,6 @@ export default function HomePage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      {/* Clean, Minimal Header — no badges, no purple star */}
       <header className="flex h-14 shrink-0 items-center justify-between border-b border-line bg-surface px-4">
         <div className="flex items-center gap-4 min-w-0">
           <ThemeLogo />
@@ -346,7 +357,7 @@ export default function HomePage() {
                 type="button"
                 onClick={handleUndo}
                 title="Batal sapuan kuas (Ctrl+Z)"
-                className="inline-flex h-8 items-center gap-1 rounded-studio border border-line bg-canvas px-2.5 text-xs text-muted transition-colors hover:text-ink"
+                className="inline-flex h-8 items-center gap-1 rounded-studio border border-line bg-canvas px-2.5 text-xs text-muted transition-colors hover:text-ink active:scale-95"
               >
                 <Undo2 className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Batal</span>
@@ -354,7 +365,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={resetAll}
-                className="inline-flex h-8 items-center gap-1 rounded-studio border border-line bg-canvas px-2.5 text-xs text-ink transition-colors hover:border-muted"
+                className="inline-flex h-8 items-center gap-1 rounded-studio border border-line bg-canvas px-2.5 text-xs text-ink transition-colors hover:border-muted active:scale-95"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Ganti foto</span>
@@ -365,7 +376,7 @@ export default function HomePage() {
             type="button"
             onClick={toggleTheme}
             title="Ubah tema Gelap/Terang (D)"
-            className="inline-flex h-8 items-center gap-1.5 rounded-studio border border-line bg-canvas px-2.5 text-xs text-ink transition-colors hover:border-muted"
+            className="inline-flex h-8 items-center gap-1.5 rounded-studio border border-line bg-canvas px-2.5 text-xs text-ink transition-colors hover:border-muted active:scale-95"
           >
             {isDark ? (
               <Sun className="h-3.5 w-3.5" />
@@ -379,7 +390,6 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* Main Content */}
       {!activeItem ? (
         <main className="flex flex-1 items-center">
           <UploadScreen
@@ -390,23 +400,32 @@ export default function HomePage() {
         </main>
       ) : (
         <main className="flex flex-1 flex-col lg:flex-row">
-          {/* Left Canvas Workspace */}
           <div className="flex flex-1 flex-col min-w-0">
             {activeItem.status === "processing" || activeItem.status === "pending" ? (
-              <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
-                <Loader2 className="h-7 w-7 animate-spin text-accent" />
-                <p className="mt-3 text-sm font-medium text-ink">
-                  {activeItem.progressLabel}
-                </p>
-                <div className="mt-3 h-1.5 w-64 max-w-full overflow-hidden rounded-full bg-elevated">
-                  <div
-                    className="h-full bg-accent transition-all duration-200"
-                    style={{ width: `${activeItem.progress}%` }}
-                  />
+              <div className="relative flex flex-1 items-center justify-center overflow-hidden p-6">
+                {/* Original photo stays dimmed behind the progress card */}
+                <img
+                  src={activeItem.originalUrl}
+                  alt="Sedang diproses"
+                  className="max-h-[58vh] w-auto rounded-studio object-contain opacity-30 blur-[2px] transition-opacity"
+                />
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                  <div className="w-full max-w-xs rounded-studio border border-line bg-surface/95 p-5">
+                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-accent" />
+                    <p className="mt-3 text-sm font-medium text-ink">
+                      {activeItem.progressLabel}
+                    </p>
+                    <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
+                      <div
+                        className="h-full bg-accent transition-all duration-200"
+                        style={{ width: `${activeItem.progress}%` }}
+                      />
+                    </div>
+                    <p className="mt-2 font-mono text-xs text-muted">
+                      {activeItem.progress}%
+                    </p>
+                  </div>
                 </div>
-                <p className="mt-2 font-mono text-xs text-muted">
-                  {activeItem.progress}%
-                </p>
               </div>
             ) : activeItem.status === "error" ? (
               <div className="flex flex-1 flex-col items-center justify-center p-6 text-center">
@@ -414,12 +433,13 @@ export default function HomePage() {
                   Foto gagal diproses
                 </p>
                 <p className="mt-1 max-w-sm text-xs text-muted">
-                  {activeItem.error || "Coba ganti ke kualitas Cepat atau gunakan foto lain."}
+                  {activeItem.error ||
+                    "Coba ganti ke kualitas Cepat atau gunakan foto lain."}
                 </p>
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="mt-4 rounded-studio bg-accent px-4 py-2 text-xs font-medium text-accent-fg"
+                  className="mt-4 rounded-studio bg-accent px-4 py-2 text-xs font-medium text-accent-fg active:scale-95"
                 >
                   Pilih foto lain
                 </button>
@@ -438,7 +458,6 @@ export default function HomePage() {
               />
             )}
 
-            {/* Batch Queue Filmstrip */}
             {batch.length > 1 && (
               <div className="flex items-center gap-2 overflow-x-auto border-t border-line bg-surface px-3 py-2">
                 {batch.map((item) => {
@@ -473,7 +492,6 @@ export default function HomePage() {
               </div>
             )}
 
-            {/* Bottom Canvas Status Bar */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-surface px-4 py-2 text-[11px] text-muted">
               <div className="flex items-center gap-2">
                 <span>Kotak pratinjau:</span>
@@ -482,7 +500,7 @@ export default function HomePage() {
                     key={cm}
                     type="button"
                     onClick={() => setCheckerMode(cm)}
-                    className={`rounded-studio border px-2 py-0.5 text-[11px] transition-colors ${
+                    className={`rounded-studio border px-2 py-0.5 text-[11px] transition-colors active:scale-95 ${
                       checkerMode === cm
                         ? "border-accent text-ink"
                         : "border-line hover:text-ink"
@@ -498,7 +516,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Right / Bottom Inspector Panel */}
           <InspectorPanel
             activeTab={activeTab}
             onChangeTab={setActiveTab}
@@ -519,6 +536,13 @@ export default function HomePage() {
             isExporting={isExporting}
           />
         </main>
+      )}
+
+      {/* Subtle Toast Feedback */}
+      {toast && (
+        <div className="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-studio border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink shadow-md">
+          {toast}
+        </div>
       )}
     </div>
   );
