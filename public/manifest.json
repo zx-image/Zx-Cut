@@ -1,0 +1,21 @@
+{
+  "name": "ZX Cut",
+  "short_name": "ZX Cut",
+  "description": "Hapus latar belakang foto, pas foto, stiker outline, dan edit langsung di browser.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121214",
+  "theme_color": "#9E1C28",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
