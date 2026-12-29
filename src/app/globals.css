@@ -1,0 +1,119 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f5f5f4;
+  --surface: #ffffff;
+  --elevated: #ececea;
+  --border: #dcdce0;
+  --fg: #18181b;
+  --muted: #52525b;
+  --accent: #8c1823;
+  --accent-hover: #a31f2b;
+  --accent-fg: #ffffff;
+}
+
+.dark {
+  --bg: #121214;
+  --surface: #18181b;
+  --elevated: #1f1f24;
+  --border: #2c2c32;
+  --fg: #ededef;
+  --muted: #a1a1aa;
+  --accent: #9e1c28;
+  --accent-hover: #b52432;
+  --accent-fg: #f5f5f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--fg);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Checkerboard preview options */
+.checker-dark {
+  background-color: #1c1c20;
+  background-image:
+    linear-gradient(45deg, #28282e 25%, transparent 25%),
+    linear-gradient(-45deg, #28282e 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #28282e 75%),
+    linear-gradient(-45deg, transparent 75%, #28282e 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.checker-gray {
+  background-color: #52525b;
+  background-image:
+    linear-gradient(45deg, #63636e 25%, transparent 25%),
+    linear-gradient(-45deg, #63636e 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #63636e 75%),
+    linear-gradient(-45deg, transparent 75%, #63636e 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+.checker-light {
+  background-color: #f4f4f5;
+  background-image:
+    linear-gradient(45deg, #d4d4d8 25%, transparent 25%),
+    linear-gradient(-45deg, #d4d4d8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #d4d4d8 75%),
+    linear-gradient(-45deg, transparent 75%, #d4d4d8 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* Custom hairline range sliders */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  cursor: pointer;
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  cursor: pointer;
+}
+
+/* Subtle dropzone crosshair grid */
+.dropzone-grid {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--border) 45%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
