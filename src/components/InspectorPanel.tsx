@@ -1,7 +1,15 @@
 "use client";
 
 import { useRef } from "react";
-import { Download, FolderArchive, ImagePlus, RotateCcw } from "lucide-react";
+import {
+  Download,
+  FolderArchive,
+  ImagePlus,
+  RotateCcw,
+  Scissors,
+  Layers,
+  SlidersHorizontal,
+} from "lucide-react";
 import type {
   CanvasRatio,
   EditorSettings,
@@ -58,11 +66,15 @@ export function InspectorPanel({
 }: InspectorPanelProps) {
   const bgFileRef = useRef<HTMLInputElement>(null);
 
-  const tabs: Array<{ id: InspectorTab; label: string }> = [
-    { id: "potong", label: "Potong" },
-    { id: "latar", label: "Latar" },
-    { id: "efek", label: "Efek" },
-    { id: "export", label: "Export" },
+  const tabs: Array<{
+    id: InspectorTab;
+    label: string;
+    icon: typeof Scissors;
+  }> = [
+    { id: "potong", label: "Potong", icon: Scissors },
+    { id: "latar", label: "Latar", icon: Layers },
+    { id: "efek", label: "Efek", icon: SlidersHorizontal },
+    { id: "export", label: "Export", icon: Download },
   ];
 
   const handleBgUpload = (file: File | undefined) => {
@@ -73,22 +85,29 @@ export function InspectorPanel({
 
   return (
     <aside className="flex w-full flex-col border-t border-line bg-surface lg:w-[340px] lg:border-l lg:border-t-0">
-      {/* Tabs */}
+      {/* Icon + Text Tabs */}
       <div className="grid grid-cols-4 border-b border-line">
         {tabs.map((tab) => {
           const active = activeTab === tab.id;
+          const Icon = tab.icon;
           return (
             <button
               key={tab.id}
               type="button"
               onClick={() => onChangeTab(tab.id)}
-              className={`border-b-2 py-3 text-xs font-medium transition-colors sm:text-sm ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 border-b-2 py-2.5 sm:py-3 text-[11px] sm:text-xs font-medium transition-colors ${
                 active
-                  ? "border-accent text-ink"
-                  : "border-transparent text-muted hover:text-ink"
+                  ? "border-accent bg-accent/10 text-ink"
+                  : "border-transparent text-muted hover:bg-elevated/50 hover:text-ink"
               }`}
             >
-              {tab.label}
+              <Icon
+                className={`h-4 w-4 sm:h-3.5 sm:w-3.5 ${
+                  active ? "text-accent" : ""
+                }`}
+                strokeWidth={1.8}
+              />
+              <span>{tab.label}</span>
             </button>
           );
         })}
@@ -113,9 +132,9 @@ export function InspectorPanel({
                 <button
                   type="button"
                   onClick={() => onChangeToolMode("compare")}
-                  className={`rounded-studio border py-2 text-xs font-medium transition-colors ${
+                  className={`rounded-lg border py-2 text-xs font-medium transition-all active:scale-[0.98] ${
                     toolMode === "compare"
-                      ? "border-accent bg-elevated text-ink"
+                      ? "border-accent bg-accent/15 text-ink"
                       : "border-line bg-canvas text-muted hover:text-ink"
                   }`}
                 >
@@ -124,9 +143,9 @@ export function InspectorPanel({
                 <button
                   type="button"
                   onClick={() => onChangeToolMode("erase")}
-                  className={`rounded-studio border py-2 text-xs font-medium transition-colors ${
+                  className={`rounded-lg border py-2 text-xs font-medium transition-all active:scale-[0.98] ${
                     toolMode === "erase"
-                      ? "border-accent bg-elevated text-ink"
+                      ? "border-accent bg-accent/15 text-ink"
                       : "border-line bg-canvas text-muted hover:text-ink"
                   }`}
                 >
@@ -135,9 +154,9 @@ export function InspectorPanel({
                 <button
                   type="button"
                   onClick={() => onChangeToolMode("restore")}
-                  className={`rounded-studio border py-2 text-xs font-medium transition-colors ${
+                  className={`rounded-lg border py-2 text-xs font-medium transition-all active:scale-[0.98] ${
                     toolMode === "restore"
-                      ? "border-accent bg-elevated text-ink"
+                      ? "border-accent bg-accent/15 text-ink"
                       : "border-line bg-canvas text-muted hover:text-ink"
                   }`}
                 >
@@ -179,7 +198,7 @@ export function InspectorPanel({
               <button
                 type="button"
                 onClick={onResetCutout}
-                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-studio border border-line bg-canvas py-2 text-xs font-medium text-ink transition-colors hover:border-muted"
+                className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-line bg-canvas py-2 text-xs font-medium text-ink transition-all hover:border-muted active:scale-[0.98]"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset sapuan kuas
@@ -207,9 +226,9 @@ export function InspectorPanel({
                               : settings.backgroundMode,
                         })
                       }
-                      className={`rounded-studio border py-2 text-xs font-medium transition-colors ${
+                      className={`rounded-lg border py-2 text-xs font-medium transition-all active:scale-[0.98] ${
                         active
-                          ? "border-accent bg-elevated text-ink"
+                          ? "border-accent bg-accent/15 text-ink"
                           : "border-line bg-canvas text-muted hover:text-ink"
                       }`}
                     >
@@ -267,9 +286,9 @@ export function InspectorPanel({
                         backgroundMode: m.id as EditorSettings["backgroundMode"],
                       })
                     }
-                    className={`rounded-studio border py-2 text-xs font-medium transition-colors ${
+                    className={`rounded-lg border py-2 text-xs font-medium transition-all active:scale-[0.98] ${
                       settings.backgroundMode === m.id
-                        ? "border-accent bg-elevated text-ink"
+                        ? "border-accent bg-accent/15 text-ink"
                         : "border-line bg-canvas text-muted hover:text-ink"
                     }`}
                   >
@@ -290,10 +309,8 @@ export function InspectorPanel({
                       key={sw.value}
                       type="button"
                       title={sw.label}
-                      onClick={() =>
-                        onUpdateSettings({ solidColor: sw.value })
-                      }
-                      className={`h-8 w-8 rounded-studio border ${
+                      onClick={() => onUpdateSettings({ solidColor: sw.value })}
+                      className={`h-8 w-8 rounded-lg border transition-transform active:scale-95 ${
                         settings.solidColor.toLowerCase() === sw.value.toLowerCase()
                           ? "border-accent ring-2 ring-accent/40"
                           : "border-line"
@@ -301,7 +318,7 @@ export function InspectorPanel({
                       style={{ backgroundColor: sw.value }}
                     />
                   ))}
-                  <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-studio border border-line bg-canvas px-2 text-xs text-muted hover:text-ink">
+                  <label className="flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-canvas px-2.5 text-xs text-muted hover:text-ink">
                     <span>Lain</span>
                     <input
                       type="color"
@@ -333,10 +350,10 @@ export function InspectorPanel({
                           gradientAngle: g.angle,
                         })
                       }
-                      className="flex items-center gap-2 rounded-studio border border-line bg-canvas p-2 text-left text-xs text-ink hover:border-accent"
+                      className="flex items-center gap-2 rounded-lg border border-line bg-canvas p-2 text-left text-xs text-ink transition-colors hover:border-accent"
                     >
                       <span
-                        className="h-6 w-6 shrink-0 rounded-studio border border-line"
+                        className="h-6 w-6 shrink-0 rounded-md border border-line"
                         style={{
                           background: `linear-gradient(${g.angle}deg, ${g.from}, ${g.to})`,
                         }}
@@ -384,7 +401,7 @@ export function InspectorPanel({
               <button
                 type="button"
                 onClick={() => bgFileRef.current?.click()}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-studio border border-line bg-canvas py-2 text-xs font-medium text-ink transition-colors hover:border-accent"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-canvas py-2 text-xs font-medium text-ink transition-all hover:border-accent active:scale-[0.98]"
               >
                 <ImagePlus className="h-4 w-4 text-accent" />
                 Pilih foto latar dari galeri
@@ -433,7 +450,7 @@ export function InspectorPanel({
                         key={c}
                         type="button"
                         onClick={() => onUpdateSettings({ strokeColor: c })}
-                        className={`h-6 w-6 rounded-studio border ${
+                        className={`h-6 w-6 rounded-md border ${
                           settings.strokeColor === c
                             ? "border-accent ring-2 ring-accent/40"
                             : "border-line"
@@ -550,9 +567,9 @@ export function InspectorPanel({
                     onClick={() =>
                       onUpdateSettings({ canvasRatio: r.id as CanvasRatio })
                     }
-                    className={`rounded-studio border py-1.5 text-xs font-medium transition-colors ${
+                    className={`rounded-lg border py-1.5 text-xs font-medium transition-all active:scale-[0.98] ${
                       settings.canvasRatio === r.id
-                        ? "border-accent bg-elevated text-ink"
+                        ? "border-accent bg-accent/15 text-ink"
                         : "border-line bg-canvas text-muted hover:text-ink"
                     }`}
                   >
@@ -572,9 +589,9 @@ export function InspectorPanel({
                     key={fmt}
                     type="button"
                     onClick={() => onUpdateSettings({ exportFormat: fmt })}
-                    className={`rounded-studio border py-2 text-xs font-medium uppercase transition-colors ${
+                    className={`rounded-lg border py-2 text-xs font-medium uppercase transition-all active:scale-[0.98] ${
                       settings.exportFormat === fmt
-                        ? "border-accent bg-elevated text-ink"
+                        ? "border-accent bg-accent/15 text-ink"
                         : "border-line bg-canvas text-muted hover:text-ink"
                     }`}
                   >
@@ -612,7 +629,7 @@ export function InspectorPanel({
                       onUpdateSettings({ watermarkText: e.target.value })
                     }
                     placeholder="Tulis teks watermark..."
-                    className="w-full rounded-studio border border-line bg-canvas px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
+                    className="w-full rounded-lg border border-line bg-canvas px-2.5 py-1.5 text-xs text-ink outline-none focus:border-accent"
                   />
                   <div className="grid grid-cols-2 gap-1.5">
                     {[
@@ -630,9 +647,9 @@ export function InspectorPanel({
                               pos.id as EditorSettings["watermarkPosition"],
                           })
                         }
-                        className={`rounded-studio border py-1.5 text-[11px] font-medium ${
+                        className={`rounded-lg border py-1.5 text-[11px] font-medium ${
                           settings.watermarkPosition === pos.id
-                            ? "border-accent bg-elevated text-ink"
+                            ? "border-accent bg-accent/15 text-ink"
                             : "border-line bg-canvas text-muted hover:text-ink"
                         }`}
                       >
@@ -674,7 +691,7 @@ export function InspectorPanel({
             type="button"
             disabled={isExporting}
             onClick={onDownloadZip}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-studio border border-line bg-canvas py-2 text-xs font-medium text-ink transition-colors hover:border-muted disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-canvas py-2 text-xs font-medium text-ink transition-all hover:border-muted active:scale-[0.98] disabled:opacity-50"
           >
             <FolderArchive className="h-4 w-4" />
             Unduh semua ({batchDoneCount} foto .zip)
@@ -684,7 +701,7 @@ export function InspectorPanel({
           type="button"
           disabled={isExporting}
           onClick={onDownloadCurrent}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-studio bg-accent py-2.5 text-sm font-medium text-accent-fg transition-colors hover:bg-accent-hover disabled:opacity-50"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-accent py-2.5 text-sm font-medium text-accent-fg transition-all hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
         >
           <Download className="h-4 w-4" />
           {isExporting
