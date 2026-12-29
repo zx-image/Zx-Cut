@@ -25,7 +25,7 @@ const config: Config = {
         "accent-fg": "var(--accent-fg)",
       },
       borderRadius: {
-        studio: "4px",
+        studio: "10px",
       },
     },
   },
