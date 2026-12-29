@@ -93,7 +93,6 @@ export function UploadScreen({
                 : "border-line hover:border-accent/60 hover:bg-elevated/40"
             }`}
           >
-            {/* Subtle corner marks */}
             <span className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 border-l border-t border-muted/40 transition-colors group-hover:border-accent" />
             <span className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 border-r border-t border-muted/40 transition-colors group-hover:border-accent" />
             <span className="pointer-events-none absolute bottom-3.5 left-3.5 h-4 w-4 border-b border-l border-muted/40 transition-colors group-hover:border-accent" />
@@ -202,63 +201,36 @@ export function UploadScreen({
                 }
                 setIsDemoSliding(false);
               }}
+              onPointerCancel={() => setIsDemoSliding(false)}
               style={{ touchAction: "none" }}
-              className="checker-dark relative h-44 sm:h-48 w-full cursor-ew-resize overflow-hidden rounded-xl border border-line select-none"
+              className="checker-dark relative aspect-[16/9] max-h-64 w-full cursor-ew-resize overflow-hidden rounded-xl border border-line select-none"
             >
-              {/* After Layer: Clean cutout silhouette on checkerboard */}
-              <div className="flex h-full w-full items-end justify-center">
-                <svg viewBox="0 0 240 160" className="h-full w-auto" aria-hidden="true">
-                  <circle cx="120" cy="58" r="28" fill="#EDEDEF" opacity="0.92" />
-                  <path
-                    d="M62 160 C62 114, 178 114, 178 160 Z"
-                    fill="#EDEDEF"
-                    opacity="0.92"
-                  />
-                  <path
-                    d="M104 106 L120 128 L136 106"
-                    fill="none"
-                    stroke="#9E1C28"
-                    strokeWidth="4"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </div>
+              {/* After Layer: Transparent Cutout */}
+              <img
+                src="/demo/demo-after.png"
+                alt="Hasil setelah hapus latar"
+                className="pointer-events-none h-full w-full object-cover"
+                draggable={false}
+              />
 
-              {/* Before Layer: Clipped with simulated outdoor blurred backdrop */}
+              {/* Before Layer: Original Photo */}
               <div
                 className="pointer-events-none absolute inset-0 overflow-hidden"
                 style={{ clipPath: `inset(0 ${100 - demoPos}% 0 0)` }}
               >
-                <div
-                  className="flex h-full w-full items-end justify-center"
-                  style={{
-                    background:
-                      "linear-gradient(135deg, #273c2c 0%, #445e3e 45%, #232d27 100%)",
-                  }}
-                >
-                  <svg viewBox="0 0 240 160" className="h-full w-auto" aria-hidden="true">
-                    <circle cx="120" cy="58" r="28" fill="#EDEDEF" opacity="0.92" />
-                    <path
-                      d="M62 160 C62 114, 178 114, 178 160 Z"
-                      fill="#EDEDEF"
-                      opacity="0.92"
-                    />
-                    <path
-                      d="M104 106 L120 128 L136 106"
-                      fill="none"
-                      stroke="#9E1C28"
-                      strokeWidth="4"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                </div>
+                <img
+                  src="/demo/demo-before.jpg"
+                  alt="Foto asli sebelum dipotong"
+                  className="h-full w-full object-cover"
+                  draggable={false}
+                />
               </div>
 
               {/* Labels */}
-              <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+              <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
                 Sebelum
               </span>
-              <span className="pointer-events-none absolute right-3 top-3 rounded-md bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+              <span className="pointer-events-none absolute right-3 top-3 rounded-md bg-black/60 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
                 Setelah
               </span>
 
@@ -350,19 +322,18 @@ export function UploadScreen({
             onClick={() => triggerWithPreset("pasfoto")}
             className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface p-3.5 text-left transition-all hover:border-accent/60 active:scale-[0.99]"
           >
-            <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="mb-3 flex items-center justify-between gap-2">
               <span className="text-sm font-medium text-ink">Pas Foto 3×4</span>
               <span className="rounded-md bg-accent/15 px-2 py-0.5 text-[10px] font-medium text-accent">
                 Formal & Kerja
               </span>
             </div>
-            <div className="relative flex h-36 items-end justify-center overflow-hidden rounded-lg bg-[#9E1C28]">
-              <svg viewBox="0 0 180 140" className="h-full w-auto" aria-hidden="true">
-                <rect x="42" y="10" width="96" height="120" fill="none" stroke="rgba(255,255,255,0.3)" strokeDasharray="4 3" />
-                <circle cx="90" cy="54" r="22" fill="#F4F4F5" />
-                <path d="M44 140 C44 98, 136 98, 136 140 Z" fill="#18181B" />
-                <path d="M77 95 L90 116 L103 95" fill="#F4F4F5" />
-              </svg>
+            <div className="relative flex h-44 items-center justify-center overflow-hidden rounded-lg bg-[#9E1C28]">
+              <img
+                src="/demo/contoh-pasfoto.jpg"
+                alt="Contoh pas foto 3x4 latar merah"
+                className="h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.03]"
+              />
             </div>
             <p className="mt-2.5 text-xs text-muted">
               Latar merah/biru standar dengan panduan wajah siap cetak.
@@ -375,19 +346,18 @@ export function UploadScreen({
             onClick={() => triggerWithPreset("sticker")}
             className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface p-3.5 text-left transition-all hover:border-accent/60 active:scale-[0.99]"
           >
-            <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="mb-3 flex items-center justify-between gap-2">
               <span className="text-sm font-medium text-ink">Stiker & Thumbnail</span>
               <span className="rounded-md bg-accent/15 px-2 py-0.5 text-[10px] font-medium text-accent">
                 Outline
               </span>
             </div>
-            <div className="checker-dark relative flex h-36 items-end justify-center overflow-hidden rounded-lg">
-              <svg viewBox="0 0 180 140" className="h-full w-auto" aria-hidden="true">
-                <circle cx="90" cy="54" r="26" fill="#FFFFFF" />
-                <path d="M40 140 C40 94, 140 94, 140 140 Z" fill="#FFFFFF" />
-                <circle cx="90" cy="54" r="21" fill="#27272A" />
-                <path d="M46 140 C46 100, 134 100, 134 140 Z" fill="#27272A" />
-              </svg>
+            <div className="checker-dark relative flex h-44 items-center justify-center overflow-hidden rounded-lg p-2">
+              <img
+                src="/demo/contoh-stiker.png"
+                alt="Contoh stiker dengan outline putih"
+                className="h-full w-auto object-contain transition-transform duration-300 group-hover:scale-[1.04]"
+              />
             </div>
             <p className="mt-2.5 text-xs text-muted">
               Garis tepi putih dan bayangan lembut buat stiker WA atau YouTube.
@@ -400,19 +370,18 @@ export function UploadScreen({
             onClick={() => triggerWithPreset("transparent")}
             className="group flex flex-col overflow-hidden rounded-xl border border-line bg-surface p-3.5 text-left transition-all hover:border-accent/60 active:scale-[0.99]"
           >
-            <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="mb-3 flex items-center justify-between gap-2">
               <span className="text-sm font-medium text-ink">Foto Produk</span>
               <span className="rounded-md bg-accent/15 px-2 py-0.5 text-[10px] font-medium text-accent">
                 Transparan
               </span>
             </div>
-            <div className="relative flex h-36 items-center justify-center overflow-hidden rounded-lg bg-[#E4E4E7]">
-              <svg viewBox="0 0 180 120" className="h-28 w-auto" aria-hidden="true">
-                <ellipse cx="90" cy="96" rx="46" ry="8" fill="rgba(0,0,0,0.18)" />
-                <rect x="48" y="30" width="84" height="62" rx="10" fill="#FFFFFF" stroke="#D4D4D8" strokeWidth="2" />
-                <path d="M74 30 V22 C74 18, 106 18, 106 22 V30" fill="none" stroke="#52525B" strokeWidth="4" />
-                <rect x="64" y="48" width="52" height="24" rx="4" fill="#F4F4F5" stroke="#E4E4E7" />
-              </svg>
+            <div className="relative flex h-44 items-center justify-center overflow-hidden rounded-lg bg-[#E4E4E7] p-3">
+              <img
+                src="/demo/contoh-produk.png"
+                alt="Contoh foto produk transparan"
+                className="h-full w-auto object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-[1.04]"
+              />
             </div>
             <p className="mt-2.5 text-xs text-muted">
               Potongan bersih buat katalog toko online atau materi desain.
