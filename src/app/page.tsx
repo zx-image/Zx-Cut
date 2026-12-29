@@ -74,6 +74,123 @@ export default function HomePage() {
     }
   }, [activeId, showToast]);
 
+  const handleFilesSelected = useCallback(
+    async (files: File[], quickPreset: QuickPreset) => {
+      if (quickPreset === "pasfoto") {
+        setSettings({
+          ...DEFAULT_SETTINGS,
+          canvasRatio: "3:4",
+          backgroundMode: "solid",
+          solidColor: "#D01920",
+          showPasFotoGuide: true,
+        });
+        setActiveTab("potong");
+      } else if (quickPreset === "sticker") {
+        setSettings({
+          ...DEFAULT_SETTINGS,
+          backgroundMode: "transparent",
+          strokeEnabled: true,
+          strokeWidth: 10,
+          strokeColor: "#FFFFFF",
+        });
+        setActiveTab("efek");
+      } else if (quickPreset === "transparent") {
+        setSettings({
+          ...DEFAULT_SETTINGS,
+          backgroundMode: "transparent",
+        });
+        setActiveTab("latar");
+      }
+
+      const newItems: BatchItem[] = files.map((file, idx) => ({
+        id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+        file,
+        name: file.name,
+        width: 0,
+        height: 0,
+        originalUrl: URL.createObjectURL(file),
+        cutoutUrl: null,
+        status: "pending",
+        progress: 0,
+        progressLabel: "Menunggu antrean...",
+      }));
+
+      setBatch(newItems);
+      setActiveId(newItems[0].id);
+
+      for (const item of newItems) {
+        setBatch((prev) =>
+          prev.map((it) =>
+            it.id === item.id ? { ...it, status: "processing", progress: 2 } : it
+          )
+        );
+
+        try {
+          const origImg = await loadImage(item.originalUrl);
+          const blob = await processRemoveBackground(
+            item.file,
+            selectedModel,
+            (progress, label) => {
+              setBatch((prev) =>
+                prev.map((it) =>
+                  it.id === item.id
+                    ? { ...it, progress, progressLabel: label }
+                    : it
+                )
+              );
+            }
+          );
+
+          const cutoutUrl = URL.createObjectURL(blob);
+          const cutoutImg = await loadImage(cutoutUrl);
+
+          const workCanvas = document.createElement("canvas");
+          workCanvas.width = cutoutImg.width;
+          workCanvas.height = cutoutImg.height;
+          workCanvas.getContext("2d")?.drawImage(cutoutImg, 0, 0);
+
+          const backupCanvas = document.createElement("canvas");
+          backupCanvas.width = cutoutImg.width;
+          backupCanvas.height = cutoutImg.height;
+          backupCanvas.getContext("2d")?.drawImage(cutoutImg, 0, 0);
+
+          cutoutMapRef.current[item.id] = workCanvas;
+          originalCutoutRef.current[item.id] = backupCanvas;
+          historyRef.current[item.id] = [];
+
+          setBatch((prev) =>
+            prev.map((it) =>
+              it.id === item.id
+                ? {
+                    ...it,
+                    width: origImg.width,
+                    height: origImg.height,
+                    cutoutUrl,
+                    status: "done",
+                    progress: 100,
+                    progressLabel: "Selesai",
+                  }
+                : it
+            )
+          );
+          setRevision((r) => r + 1);
+        } catch (err) {
+          const msg =
+            err instanceof Error ? err.message : "Gagal memproses foto.";
+          setBatch((prev) =>
+            prev.map((it) =>
+              it.id === item.id
+                ? { ...it, status: "error", progressLabel: msg, error: msg }
+                : it
+            )
+          );
+        }
+      }
+    },
+    [selectedModel]
+  );
+
+  // Keyboard shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -105,117 +222,27 @@ export default function HomePage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [activeId, toggleTheme, handleUndo]);
 
-  const handleFilesSelected = async (files: File[], quickPreset: QuickPreset) => {
-    if (quickPreset === "pasfoto") {
-      setSettings({
-        ...DEFAULT_SETTINGS,
-        canvasRatio: "3:4",
-        backgroundMode: "solid",
-        solidColor: "#D01920",
-        showPasFotoGuide: true,
-      });
-      setActiveTab("potong");
-    } else if (quickPreset === "sticker") {
-      setSettings({
-        ...DEFAULT_SETTINGS,
-        backgroundMode: "transparent",
-        strokeEnabled: true,
-        strokeWidth: 10,
-        strokeColor: "#FFFFFF",
-      });
-      setActiveTab("efek");
-    } else if (quickPreset === "transparent") {
-      setSettings({
-        ...DEFAULT_SETTINGS,
-        backgroundMode: "transparent",
-      });
-      setActiveTab("latar");
-    }
-
-    const newItems: BatchItem[] = files.map((file, idx) => ({
-      id: `${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
-      file,
-      name: file.name,
-      width: 0,
-      height: 0,
-      originalUrl: URL.createObjectURL(file),
-      cutoutUrl: null,
-      status: "pending",
-      progress: 0,
-      progressLabel: "Menunggu antrean...",
-    }));
-
-    setBatch(newItems);
-    setActiveId(newItems[0].id);
-
-    for (const item of newItems) {
-      setBatch((prev) =>
-        prev.map((it) =>
-          it.id === item.id ? { ...it, status: "processing", progress: 2 } : it
-        )
-      );
-
-      try {
-        const origImg = await loadImage(item.originalUrl);
-        const blob = await processRemoveBackground(
-          item.file,
-          selectedModel,
-          (progress, label) => {
-            setBatch((prev) =>
-              prev.map((it) =>
-                it.id === item.id
-                  ? { ...it, progress, progressLabel: label }
-                  : it
-              )
-            );
-          }
-        );
-
-        const cutoutUrl = URL.createObjectURL(blob);
-        const cutoutImg = await loadImage(cutoutUrl);
-
-        const workCanvas = document.createElement("canvas");
-        workCanvas.width = cutoutImg.width;
-        workCanvas.height = cutoutImg.height;
-        workCanvas.getContext("2d")?.drawImage(cutoutImg, 0, 0);
-
-        const backupCanvas = document.createElement("canvas");
-        backupCanvas.width = cutoutImg.width;
-        backupCanvas.height = cutoutImg.height;
-        backupCanvas.getContext("2d")?.drawImage(cutoutImg, 0, 0);
-
-        cutoutMapRef.current[item.id] = workCanvas;
-        originalCutoutRef.current[item.id] = backupCanvas;
-        historyRef.current[item.id] = [];
-
-        setBatch((prev) =>
-          prev.map((it) =>
-            it.id === item.id
-              ? {
-                  ...it,
-                  width: origImg.width,
-                  height: origImg.height,
-                  cutoutUrl,
-                  status: "done",
-                  progress: 100,
-                  progressLabel: "Selesai",
-                }
-              : it
-          )
-        );
-        setRevision((r) => r + 1);
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "Gagal memproses foto.";
-        setBatch((prev) =>
-          prev.map((it) =>
-            it.id === item.id
-              ? { ...it, status: "error", progressLabel: msg, error: msg }
-              : it
-          )
-        );
+  // Clipboard Ctrl+V paste on home screen
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      if (activeId) return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      const files: File[] = [];
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith("image/")) {
+          const f = items[i].getAsFile();
+          if (f) files.push(f);
+        }
       }
-    }
-  };
+      if (files.length > 0) {
+        showToast("Foto ditempel dari clipboard");
+        void handleFilesSelected(files.slice(0, 5), "none");
+      }
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [activeId, handleFilesSelected, showToast]);
 
   const handleBrushCommit = (updatedCanvas: HTMLCanvasElement) => {
     if (!activeId) return;
@@ -357,7 +384,7 @@ export default function HomePage() {
                 type="button"
                 onClick={handleUndo}
                 title="Batal sapuan kuas (Ctrl+Z)"
-                className="inline-flex h-8 items-center gap-1 rounded-studio border border-line bg-canvas px-2.5 text-xs text-muted transition-colors hover:text-ink active:scale-95"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-canvas px-2.5 text-xs text-muted transition-all hover:text-ink active:scale-95"
               >
                 <Undo2 className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Batal</span>
@@ -365,7 +392,7 @@ export default function HomePage() {
               <button
                 type="button"
                 onClick={resetAll}
-                className="inline-flex h-8 items-center gap-1 rounded-studio border border-line bg-canvas px-2.5 text-xs text-ink transition-colors hover:border-muted active:scale-95"
+                className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-canvas px-2.5 text-xs text-ink transition-all hover:border-muted active:scale-95"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Ganti foto</span>
@@ -376,7 +403,7 @@ export default function HomePage() {
             type="button"
             onClick={toggleTheme}
             title="Ubah tema Gelap/Terang (D)"
-            className="inline-flex h-8 items-center gap-1.5 rounded-studio border border-line bg-canvas px-2.5 text-xs text-ink transition-colors hover:border-muted active:scale-95"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-canvas px-2.5 text-xs text-ink transition-all hover:border-muted active:scale-95"
           >
             {isDark ? (
               <Sun className="h-3.5 w-3.5" />
@@ -391,7 +418,7 @@ export default function HomePage() {
       </header>
 
       {!activeItem ? (
-        <main className="flex flex-1 items-center">
+        <main className="flex flex-1 flex-col">
           <UploadScreen
             selectedModel={selectedModel}
             onSelectModel={setSelectedModel}
@@ -403,14 +430,13 @@ export default function HomePage() {
           <div className="flex flex-1 flex-col min-w-0">
             {activeItem.status === "processing" || activeItem.status === "pending" ? (
               <div className="relative flex flex-1 items-center justify-center overflow-hidden p-6">
-                {/* Original photo stays dimmed behind the progress card */}
                 <img
                   src={activeItem.originalUrl}
                   alt="Sedang diproses"
-                  className="max-h-[58vh] w-auto rounded-studio object-contain opacity-30 blur-[2px] transition-opacity"
+                  className="max-h-[58vh] w-auto rounded-xl object-contain opacity-30 blur-[2px] transition-opacity"
                 />
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
-                  <div className="w-full max-w-xs rounded-studio border border-line bg-surface/95 p-5">
+                  <div className="w-full max-w-xs rounded-xl border border-line bg-surface/95 p-5">
                     <Loader2 className="mx-auto h-6 w-6 animate-spin text-accent" />
                     <p className="mt-3 text-sm font-medium text-ink">
                       {activeItem.progressLabel}
@@ -439,7 +465,7 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="mt-4 rounded-studio bg-accent px-4 py-2 text-xs font-medium text-accent-fg active:scale-95"
+                  className="mt-4 rounded-lg bg-accent px-4 py-2 text-xs font-medium text-accent-fg active:scale-95"
                 >
                   Pilih foto lain
                 </button>
@@ -467,7 +493,7 @@ export default function HomePage() {
                       key={item.id}
                       type="button"
                       onClick={() => setActiveId(item.id)}
-                      className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-studio border transition-colors ${
+                      className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-lg border transition-colors ${
                         selected ? "border-accent" : "border-line"
                       }`}
                     >
@@ -500,9 +526,9 @@ export default function HomePage() {
                     key={cm}
                     type="button"
                     onClick={() => setCheckerMode(cm)}
-                    className={`rounded-studio border px-2 py-0.5 text-[11px] transition-colors active:scale-95 ${
+                    className={`rounded-md border px-2 py-0.5 text-[11px] transition-all active:scale-95 ${
                       checkerMode === cm
-                        ? "border-accent text-ink"
+                        ? "border-accent bg-accent/10 text-ink"
                         : "border-line hover:text-ink"
                     }`}
                   >
@@ -538,9 +564,8 @@ export default function HomePage() {
         </main>
       )}
 
-      {/* Subtle Toast Feedback */}
       {toast && (
-        <div className="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-studio border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink shadow-md">
+        <div className="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-lg border border-line bg-surface px-3.5 py-2 text-xs font-medium text-ink shadow-md">
           {toast}
         </div>
       )}
